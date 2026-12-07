@@ -1,0 +1,17 @@
+<section class="hero">
+  <img [src]="imageUrl" [alt]="title" />
+  <h1>{{ title }}</h1>
+
+  <p>{{ description }}</p>
+
+  <input
+  [(ngModel)]="customerName"
+  placeholder="Enter your name"
+/>
+
+<p>Hello {{ customerName }}</p>
+
+  <button (click)="showMessage()">
+  Explore Products
+</button>
+</section>
