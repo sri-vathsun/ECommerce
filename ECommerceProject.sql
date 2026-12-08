@@ -1,3 +1,21 @@
+CREATE TABLE dbo.Users
+(
+    UserId int IDENTITY(1,1) NOT NULL CONSTRAINT PK_Users PRIMARY KEY,
+    Name nvarchar(100) NOT NULL,
+    Email nvarchar(256) NOT NULL,
+    PasswordHash nvarchar(500) NOT NULL,
+    Role nvarchar(20) NOT NULL,
+    IsActive bit NOT NULL CONSTRAINT DF_Users_IsActive DEFAULT (1),
+    CONSTRAINT UQ_Users_Email UNIQUE (Email),
+    CONSTRAINT CK_Users_Role CHECK (Role IN (N'Admin', N'Customer')),
+    CONSTRAINT CK_Users_Name_NotBlank CHECK (LEN(LTRIM(RTRIM(Name))) > 0),
+    CONSTRAINT CK_Users_Email_NotBlank CHECK (LEN(LTRIM(RTRIM(Email))) > 0),
+    CONSTRAINT CK_Users_PasswordHash_NotBlank CHECK (LEN(LTRIM(RTRIM(PasswordHash))) > 0)
+);
+
+-- Development Admin and Customer accounts are inserted by DevelopmentUserSeeder.
+-- It reads credentials from user-secrets/environment and hashes them with ASP.NET PasswordHasher.
+
 CREATE TABLE dbo.Categories
 (
     CategoryId int IDENTITY(1,1) NOT NULL CONSTRAINT PK_Categories PRIMARY KEY,

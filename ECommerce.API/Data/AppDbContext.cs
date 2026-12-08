@@ -14,6 +14,8 @@ public class AppDbContext : DbContext
 
     public DbSet<Product> Products => Set<Product>();
 
+    public DbSet<User> Users => Set<User>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Category>(entity =>
@@ -41,6 +43,19 @@ public class AppDbContext : DbContext
                 .WithMany(category => category.Products)
                 .HasForeignKey(product => product.CategoryId)
                 .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<User>(entity =>
+        {
+            entity.HasKey(user => user.UserId);
+            entity.Property(user => user.Name).IsRequired().HasMaxLength(100);
+            entity.Property(user => user.Email).IsRequired().HasMaxLength(256);
+            entity.Property(user => user.PasswordHash).IsRequired().HasMaxLength(500);
+            entity.Property(user => user.Role).IsRequired().HasMaxLength(20);
+            entity.Property(user => user.IsActive).HasDefaultValue(true);
+            entity.HasIndex(user => user.Email).IsUnique();
+            entity.ToTable(table =>
+                table.HasCheckConstraint("CK_Users_Role", "[Role] IN ('Admin', 'Customer')"));
         });
     }
 }
