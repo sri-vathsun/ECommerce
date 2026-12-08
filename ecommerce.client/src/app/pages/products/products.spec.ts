@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { Product } from '../../models/product';
+import { AuthService } from '../../services/auth.service';
 import { ProductService } from '../../services/product.service';
 import { Products } from './products';
 
@@ -29,6 +30,7 @@ describe('Products', () => {
       providers: [
         provideRouter([]),
         { provide: ProductService, useValue: service },
+        { provide: AuthService, useValue: { isAdmin: () => false } },
       ],
     }).compileComponents();
     fixture = TestBed.createComponent(Products);

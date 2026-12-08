@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { AuthService } from '../../services/auth.service';
 import { Navbar } from './navbar';
 
 describe('Navbar', () => {
@@ -9,7 +10,10 @@ describe('Navbar', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [Navbar],
-      providers: [provideRouter([])],
+      providers: [
+        provideRouter([]),
+        { provide: AuthService, useValue: { currentUser: () => null, isAdmin: () => false, isCustomer: () => false } },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(Navbar);
