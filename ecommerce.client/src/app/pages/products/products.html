@@ -2,9 +2,11 @@
   <header class="page-header">
     <div>
       <h1>Product Catalogue</h1>
-      <p>Manage products and their category assignments.</p>
+      <p>Browse products and their categories.</p>
     </div>
-    <a class="button" routerLink="/products/new">Add product</a>
+    @if (auth.isAdmin()) {
+      <a class="button" routerLink="/products/new">Add product</a>
+    }
   </header>
 
   @if (errorMessage) {
@@ -30,8 +32,10 @@
               <td>{{ product.isActive ? 'Active' : 'Inactive' }}</td>
               <td class="actions">
                 <a [routerLink]="['/products', product.productId]">Details</a>
-                <a [routerLink]="['/products', product.productId, 'edit']">Edit</a>
-                <button type="button" class="danger" (click)="deleteProduct(product.productId)">Delete</button>
+                @if (auth.isAdmin()) {
+                  <a [routerLink]="['/products', product.productId, 'edit']">Edit</a>
+                  <button type="button" class="danger" (click)="deleteProduct(product.productId)">Delete</button>
+                }
               </td>
             </tr>
           }

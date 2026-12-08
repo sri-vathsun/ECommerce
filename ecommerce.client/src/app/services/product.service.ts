@@ -2,11 +2,12 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Product, ProductRequest } from '../models/product';
+import { API_BASE_URL } from './api-base-url';
 
 @Injectable({ providedIn: 'root' })
 export class ProductService {
   private readonly http = inject(HttpClient);
-  private readonly endpoint = 'http://localhost:5003/api/products';
+  private readonly endpoint = `${API_BASE_URL}/products`;
 
   getAll(): Observable<Product[]> {
     return this.http.get<Product[]>(this.endpoint);

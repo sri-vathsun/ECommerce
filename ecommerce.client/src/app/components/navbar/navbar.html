@@ -1,15 +1,19 @@
 <nav class="navbar">
 
   <a routerLink="/">Home</a>
-
   <a routerLink="/products">Products</a>
-
-  <a routerLink="/categories">Categories</a>
-
-  <a routerLink="/cart">Cart</a>
-
-  <a routerLink="/login">Login</a>
-
-  <a routerLink="/register">Register</a>
+  @if (auth.isAdmin()) {
+    <a routerLink="/categories">Categories</a>
+  }
+  @if (auth.isCustomer()) {
+    <a routerLink="/cart">Cart</a>
+  }
+  @if (auth.currentUser(); as user) {
+    <span>{{ user.name }} ({{ user.role }})</span>
+    <button type="button" (click)="logout()">Sign out</button>
+  } @else {
+    <a routerLink="/login">Sign in</a>
+    <a routerLink="/register">Register</a>
+  }
 
 </nav>

@@ -13,6 +13,8 @@
       <dt>Stock</dt><dd>{{ product.stockQuantity }}</dd>
       <dt>Status</dt><dd>{{ product.isActive ? 'Active' : 'Inactive' }}</dd>
     </dl>
-    <a class="button" [routerLink]="['/products', product.productId, 'edit']">Edit product</a>
+    @if (auth.isAdmin()) {
+      <a class="button" [routerLink]="['/products', product.productId, 'edit']">Edit product</a>
+    }
   }
 </main>

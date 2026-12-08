@@ -3,6 +3,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Product } from '../../models/product';
+import { AuthService } from '../../services/auth.service';
 import { ProductService } from '../../services/product.service';
 
 @Component({
@@ -12,6 +13,7 @@ import { ProductService } from '../../services/product.service';
   templateUrl: './product-details.html',
 })
 export class ProductDetails implements OnInit {
+  readonly auth = inject(AuthService);
   private readonly route = inject(ActivatedRoute);
   private readonly productService = inject(ProductService);
 

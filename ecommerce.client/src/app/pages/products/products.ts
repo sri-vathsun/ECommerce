@@ -3,6 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Product } from '../../models/product';
+import { AuthService } from '../../services/auth.service';
 import { ProductService } from '../../services/product.service';
 
 @Component({
@@ -12,6 +13,7 @@ import { ProductService } from '../../services/product.service';
   templateUrl: './products.html',
 })
 export class Products implements OnInit {
+  readonly auth = inject(AuthService);
   private readonly productService = inject(ProductService);
 
   products: Product[] = [];

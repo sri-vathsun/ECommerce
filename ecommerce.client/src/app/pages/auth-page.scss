@@ -1,0 +1,25 @@
+.auth-page {
+  max-width: 28rem;
+  margin: 2rem auto;
+  padding: 1.5rem;
+}
+
+.auth-page form,
+.auth-page label {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.auth-page form {
+  gap: 1rem;
+}
+
+.auth-page input,
+.auth-page button {
+  box-sizing: border-box;
+  padding: 0.65rem;
+}
+
+.auth-page .error {
+  color: #a00000;
+}
