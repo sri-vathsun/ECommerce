@@ -1,0 +1,18 @@
+<main class="form-page">
+  <a [routerLink]="['/products', productId]">Back to product details</a>
+  <h1>Edit product</h1>
+  @if (errorMessage) {
+    <p class="error" role="alert">{{ errorMessage }}</p>
+  }
+  @if (loading) {
+    <p>Loading product…</p>
+  } @else if (form.productName) {
+    <app-product-form
+      [product]="form"
+      [categories]="categories"
+      [saving]="saving"
+      [submitLabel]="saving ? 'Saving…' : 'Save changes'"
+      (save)="save($event)">
+    </app-product-form>
+  }
+</main>

@@ -1,0 +1,78 @@
+.management {
+  max-width: 1000px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+form {
+  display: grid;
+  gap: 1rem;
+  max-width: 600px;
+  margin-bottom: 2rem;
+}
+
+label {
+  display: grid;
+  gap: 0.35rem;
+}
+
+input,
+textarea {
+  padding: 0.6rem;
+}
+
+.checkbox {
+  display: flex;
+  align-items: center;
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+button {
+  padding: 0.55rem 0.8rem;
+  cursor: pointer;
+}
+
+.secondary {
+  background: #e8edf2;
+  border: 1px solid #aeb8c2;
+}
+
+.danger {
+  color: #fff;
+  background: #a92323;
+  border: 1px solid #a92323;
+}
+
+.message {
+  padding: 0.75rem;
+}
+
+.error {
+  color: #8d1717;
+  background: #fdecec;
+}
+
+.success {
+  color: #14532d;
+  background: #eaf7ed;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.7rem;
+  text-align: left;
+  border-bottom: 1px solid #d5dbe0;
+}

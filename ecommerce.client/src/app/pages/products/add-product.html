@@ -1,0 +1,14 @@
+<main class="form-page">
+  <a routerLink="/products">Back to products</a>
+  <h1>Add product</h1>
+  @if (errorMessage) {
+    <p class="error" role="alert">{{ errorMessage }}</p>
+  }
+  <app-product-form
+    [product]="form"
+    [categories]="categories"
+    [saving]="saving"
+    [submitLabel]="saving ? 'Saving…' : 'Create product'"
+    (save)="save($event)">
+  </app-product-form>
+</main>

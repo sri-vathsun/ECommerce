@@ -15,6 +15,30 @@ export const routes: Routes = [
       import('./pages/products/products')
         .then(m => m.Products)
   },
+  {
+    path: 'products/new',
+    loadComponent: () =>
+      import('./pages/products/add-product')
+        .then(m => m.AddProduct)
+  },
+  {
+    path: 'products/:id/edit',
+    loadComponent: () =>
+      import('./pages/products/edit-product')
+        .then(m => m.EditProduct)
+  },
+  {
+    path: 'products/:id',
+    loadComponent: () =>
+      import('./pages/products/product-details')
+        .then(m => m.ProductDetails)
+  },
+  {
+    path: 'categories',
+    loadComponent: () =>
+      import('./pages/categories/category-management')
+        .then(m => m.CategoryManagement)
+  },
 
   {
     path: 'cart',
