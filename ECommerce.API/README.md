@@ -13,6 +13,9 @@ dotnet user-secrets set "SeedUsers:CustomerEmail" "customer@example.test"
 dotnet user-secrets set "SeedUsers:CustomerPassword" "<strong development password>"
 ```
 
+Use `dotnet user-secrets list` in this project directory to view the local
+development values when testing the sample accounts.
+
 Set `Jwt:SigningKey` in the deployment secret store in non-development
 environments. Development seed accounts are created only when all four
 `SeedUsers` values are configured; their passwords are hashed with ASP.NET

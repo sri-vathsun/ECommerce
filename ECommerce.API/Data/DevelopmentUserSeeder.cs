@@ -2,6 +2,7 @@ using ECommerce.API.DTOs;
 using ECommerce.API.Interfaces;
 using ECommerce.API.Models;
 using ECommerce.API.Repositories;
+using ECommerce.API.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -62,6 +63,14 @@ public static class DevelopmentUserSeeder
         var normalizedEmail = email.Trim().ToLowerInvariant();
         if (!new System.ComponentModel.DataAnnotations.EmailAddressAttribute().IsValid(normalizedEmail))
             throw new InvalidOperationException($"The configured {role} seed email is invalid.");
+        try
+        {
+            PasswordPolicy.Validate(password);
+        }
+        catch (ArgumentException exception)
+        {
+            throw new InvalidOperationException($"The configured {role} seed password does not meet the password policy.", exception);
+        }
 
         if (await repository.EmailExistsAsync(normalizedEmail, cancellationToken))
             return;

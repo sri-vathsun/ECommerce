@@ -22,7 +22,7 @@ public sealed class AuthService(
         var name = request.Name.Trim();
         var email = NormalizeEmail(request.Email);
         ValidateEmail(email);
-        ValidatePassword(request.Password);
+        PasswordPolicy.Validate(request.Password);
 
         if (await users.EmailExistsAsync(email, cancellationToken))
             throw new ConflictException("An account with this email already exists.");
@@ -78,17 +78,4 @@ public sealed class AuthService(
             throw new ArgumentException("A valid email address is required.", nameof(email));
     }
 
-    private static void ValidatePassword(string password)
-    {
-        if (password.Length is < 8 or > 128 ||
-            !password.Any(char.IsLower) ||
-            !password.Any(char.IsUpper) ||
-            !password.Any(char.IsDigit) ||
-            !password.Any(character => !char.IsLetterOrDigit(character)))
-        {
-            throw new ArgumentException(
-                "Password must be 8 to 128 characters and include lower-case, upper-case, numeric, and special characters.",
-                nameof(password));
-        }
-    }
 }
