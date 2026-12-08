@@ -79,3 +79,51 @@ Content-Type: application/json
   "categoryId": 2,
   "isActive": true
 }
+
+### Register a Customer account (replace the sample password)
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "name": "Sample Customer",
+  "email": "customer@example.test",
+  "password": "ReplaceWithStrongPassword1!"
+}
+
+### Log in (copy accessToken from the response)
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "customer@example.test",
+  "password": "ReplaceWithStrongPassword1!"
+}
+
+### Read the authenticated user's profile
+GET {{baseUrl}}/api/auth/me
+Authorization: Bearer {{accessToken}}
+
+### Admin-only: create a category (Customer token should receive 403)
+POST {{baseUrl}}/api/categories
+Authorization: Bearer {{adminAccessToken}}
+Content-Type: application/json
+
+{
+  "categoryName": "Test Category",
+  "description": "Category created by an Admin",
+  "isActive": true
+}
+
+### Admin-only: create a product
+POST {{baseUrl}}/api/products
+Authorization: Bearer {{adminAccessToken}}
+Content-Type: application/json
+
+{
+  "productName": "Test Product",
+  "description": "Product created by an Admin",
+  "price": 25.00,
+  "stockQuantity": 3,
+  "categoryId": 1,
+  "isActive": true
+}
