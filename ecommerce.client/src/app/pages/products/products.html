@@ -1,0 +1,42 @@
+<main class="catalogue">
+  <header class="page-header">
+    <div>
+      <h1>Product Catalogue</h1>
+      <p>Manage products and their category assignments.</p>
+    </div>
+    <a class="button" routerLink="/products/new">Add product</a>
+  </header>
+
+  @if (errorMessage) {
+    <p class="error" role="alert">{{ errorMessage }}</p>
+  }
+  @if (loading) {
+    <p>Loading products…</p>
+  } @else if (products.length === 0) {
+    <p>No products found.</p>
+  } @else {
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          @for (product of products; track product.productId) {
+            <tr>
+              <td>{{ product.productName }}</td>
+              <td>{{ product.categoryName }}</td>
+              <td>{{ product.price | currency }}</td>
+              <td>{{ product.stockQuantity }}</td>
+              <td>{{ product.isActive ? 'Active' : 'Inactive' }}</td>
+              <td class="actions">
+                <a [routerLink]="['/products', product.productId]">Details</a>
+                <a [routerLink]="['/products', product.productId, 'edit']">Edit</a>
+                <button type="button" class="danger" (click)="deleteProduct(product.productId)">Delete</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</main>

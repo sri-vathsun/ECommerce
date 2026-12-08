@@ -1,0 +1,53 @@
+.catalogue {
+  max-width: 1100px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+.page-header,
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.button,
+button {
+  padding: 0.55rem 0.8rem;
+  cursor: pointer;
+}
+
+.button {
+  color: white;
+  background: #174e78;
+  text-decoration: none;
+}
+
+.danger {
+  color: white;
+  background: #a92323;
+  border: 0;
+}
+
+.error {
+  padding: 0.75rem;
+  color: #8d1717;
+  background: #fdecec;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.7rem;
+  text-align: left;
+  border-bottom: 1px solid #d5dbe0;
+}

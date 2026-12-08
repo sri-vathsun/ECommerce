@@ -1,0 +1,29 @@
+.details {
+  max-width: 800px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+dt {
+  margin-top: 0.8rem;
+  font-weight: 700;
+}
+
+dd {
+  margin: 0.25rem 0 0;
+}
+
+.button {
+  display: inline-block;
+  margin-top: 1.2rem;
+  padding: 0.55rem 0.8rem;
+  color: white;
+  background: #174e78;
+  text-decoration: none;
+}
+
+.error {
+  padding: 0.75rem;
+  color: #8d1717;
+  background: #fdecec;
+}

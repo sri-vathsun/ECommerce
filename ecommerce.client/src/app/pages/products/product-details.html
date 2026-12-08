@@ -1,0 +1,18 @@
+<main class="details">
+  <a routerLink="/products">Back to products</a>
+  @if (loading) {
+    <p>Loading product…</p>
+  } @else if (errorMessage) {
+    <p class="error" role="alert">{{ errorMessage }}</p>
+  } @else if (product) {
+    <h1>{{ product.productName }}</h1>
+    <dl>
+      <dt>Description</dt><dd>{{ product.description }}</dd>
+      <dt>Category</dt><dd>{{ product.categoryName }}</dd>
+      <dt>Price</dt><dd>{{ product.price | currency }}</dd>
+      <dt>Stock</dt><dd>{{ product.stockQuantity }}</dd>
+      <dt>Status</dt><dd>{{ product.isActive ? 'Active' : 'Inactive' }}</dd>
+    </dl>
+    <a class="button" [routerLink]="['/products', product.productId, 'edit']">Edit product</a>
+  }
+</main>

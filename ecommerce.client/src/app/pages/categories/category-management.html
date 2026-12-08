@@ -1,0 +1,64 @@
+<main class="management">
+  <h1>Category Management</h1>
+
+  @if (errorMessage) {
+    <p class="message error" role="alert">{{ errorMessage }}</p>
+  }
+  @if (successMessage) {
+    <p class="message success" role="status">{{ successMessage }}</p>
+  }
+
+  <form #categoryForm="ngForm" (ngSubmit)="saveCategory()">
+    <h2>{{ editingId === null ? 'Add category' : 'Edit category' }}</h2>
+    <label>
+      Name
+      <input name="categoryName" [(ngModel)]="form.categoryName" required maxlength="100">
+    </label>
+    <label>
+      Description
+      <textarea name="description" [(ngModel)]="form.description" required maxlength="500"></textarea>
+    </label>
+    <label class="checkbox">
+      <input type="checkbox" name="isActive" [(ngModel)]="form.isActive">
+      Active
+    </label>
+    <div class="actions">
+      <button type="submit" [disabled]="categoryForm.invalid || saving">
+        {{ saving ? 'Saving…' : (editingId === null ? 'Add category' : 'Save changes') }}
+      </button>
+      @if (editingId !== null) {
+        <button type="button" class="secondary" (click)="cancelEdit()">Cancel</button>
+      }
+    </div>
+  </form>
+
+  <section aria-labelledby="categories-heading">
+    <h2 id="categories-heading">Categories</h2>
+    @if (loading) {
+      <p>Loading categories…</p>
+    } @else if (categories.length === 0) {
+      <p>No categories found.</p>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Name</th><th>Description</th><th>Status</th><th>Actions</th></tr>
+          </thead>
+          <tbody>
+            @for (category of categories; track category.categoryId) {
+              <tr>
+                <td>{{ category.categoryName }}</td>
+                <td>{{ category.description }}</td>
+                <td>{{ category.isActive ? 'Active' : 'Inactive' }}</td>
+                <td class="actions">
+                  <button type="button" class="secondary" (click)="editCategory(category)">Edit</button>
+                  <button type="button" class="danger" (click)="deleteCategory(category.categoryId)">Delete</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</main>

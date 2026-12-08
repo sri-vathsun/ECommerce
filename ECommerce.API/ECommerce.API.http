@@ -1,0 +1,81 @@
+@baseUrl = http://localhost:5003
+
+### List categories
+GET {{baseUrl}}/api/categories
+
+### Create a category (record the returned id as categoryId)
+POST {{baseUrl}}/api/categories
+Content-Type: application/json
+
+{
+  "categoryName": "Accessories",
+  "description": "Computer and mobile accessories",
+  "isActive": true
+}
+
+### Get a category
+GET {{baseUrl}}/api/categories/1
+
+### Update a category
+PUT {{baseUrl}}/api/categories/1
+Content-Type: application/json
+
+{
+  "categoryName": "Computer Accessories",
+  "description": "Accessories for computers",
+  "isActive": true
+}
+
+### Delete a category without products
+DELETE {{baseUrl}}/api/categories/1
+
+### Delete a missing category (404)
+DELETE {{baseUrl}}/api/categories/99999
+
+### List products
+GET {{baseUrl}}/api/products
+
+### Create a product (replace categoryId with a real category id)
+POST {{baseUrl}}/api/products
+Content-Type: application/json
+
+{
+  "productName": "Wireless Mouse",
+  "description": "Ergonomic wireless mouse",
+  "price": 29.99,
+  "stockQuantity": 10,
+  "categoryId": 2,
+  "isActive": true
+}
+
+### Get a product
+GET {{baseUrl}}/api/products/1
+
+### Update a product
+PUT {{baseUrl}}/api/products/1
+Content-Type: application/json
+
+{
+  "productName": "Wireless Mouse",
+  "description": "Updated ergonomic wireless mouse",
+  "price": 34.99,
+  "stockQuantity": 8,
+  "categoryId": 2,
+  "isActive": true
+}
+
+### Delete a product
+DELETE {{baseUrl}}/api/products/1
+
+### Invalid product price (400)
+POST {{baseUrl}}/api/products
+Content-Type: application/json
+
+{
+  "productName": "Invalid product",
+  "description": "Price must be positive",
+  "price": 0,
+  "stockQuantity": 0,
+  "categoryId": 2,
+  "isActive": true
+}
