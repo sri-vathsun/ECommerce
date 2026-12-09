@@ -9,6 +9,31 @@ public sealed class ProductService(IProductRepository products, ICategoryReposit
     public async Task<IReadOnlyList<ProductResponse>> GetAllAsync(CancellationToken cancellationToken) =>
         (await products.GetAllAsync(cancellationToken)).Select(Map).ToList();
 
+    public async Task<ProductSearchResponse> SearchAsync(
+        ProductSearchRequest request, CancellationToken cancellationToken)
+    {
+        if (request.Page < 1)
+            throw new ArgumentOutOfRangeException(nameof(request), "Page must be greater than zero.");
+        if (request.PageSize is < 1 or > 100)
+            throw new ArgumentOutOfRangeException(nameof(request), "Page size must be between 1 and 100.");
+        if (request.MinPrice is not null && request.MaxPrice is not null &&
+            request.MinPrice > request.MaxPrice)
+            throw new ArgumentException("Minimum price cannot exceed maximum price.", nameof(request));
+        if (!string.Equals(request.SortBy, "name", StringComparison.OrdinalIgnoreCase) &&
+            !string.Equals(request.SortBy, "price", StringComparison.OrdinalIgnoreCase))
+            throw new ArgumentException("SortBy must be 'name' or 'price'.", nameof(request));
+        if (request.Page > int.MaxValue / request.PageSize)
+            throw new ArgumentOutOfRangeException(nameof(request), "The requested page is too large.");
+
+        var (items, totalCount) = await products.SearchAsync(request, cancellationToken);
+        return new ProductSearchResponse(
+            items.Select(Map).ToList(),
+            totalCount,
+            request.Page,
+            request.PageSize,
+            (int)Math.Ceiling(totalCount / (double)request.PageSize));
+    }
+
     public async Task<ProductResponse?> GetByIdAsync(int id, CancellationToken cancellationToken)
     {
         var product = await products.GetByIdAsync(id, cancellationToken);

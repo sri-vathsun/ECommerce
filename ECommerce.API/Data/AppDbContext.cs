@@ -16,6 +16,10 @@ public class AppDbContext : DbContext
 
     public DbSet<User> Users => Set<User>();
 
+    public DbSet<Cart> Carts => Set<Cart>();
+
+    public DbSet<CartItem> CartItems => Set<CartItem>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Category>(entity =>
@@ -43,6 +47,8 @@ public class AppDbContext : DbContext
                 .WithMany(category => category.Products)
                 .HasForeignKey(product => product.CategoryId)
                 .OnDelete(DeleteBehavior.Restrict);
+            entity.HasIndex(product => product.ProductName);
+            entity.HasIndex(product => new { product.CategoryId, product.Price });
         });
 
         modelBuilder.Entity<User>(entity =>
@@ -56,6 +62,31 @@ public class AppDbContext : DbContext
             entity.HasIndex(user => user.Email).IsUnique();
             entity.ToTable(table =>
                 table.HasCheckConstraint("CK_Users_Role", "[Role] IN ('Admin', 'Customer')"));
+        });
+
+        modelBuilder.Entity<Cart>(entity =>
+        {
+            entity.HasKey(cart => cart.CartId);
+            entity.HasIndex(cart => cart.UserId).IsUnique();
+            entity.HasOne(cart => cart.User)
+                .WithOne(user => user.Cart)
+                .HasForeignKey<Cart>(cart => cart.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<CartItem>(entity =>
+        {
+            entity.HasKey(item => new { item.CartId, item.ProductId });
+            entity.ToTable(table =>
+                table.HasCheckConstraint("CK_CartItems_Quantity", "[Quantity] > 0"));
+            entity.HasOne(item => item.Cart)
+                .WithMany(cart => cart.Items)
+                .HasForeignKey(item => item.CartId)
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne(item => item.Product)
+                .WithMany(product => product.CartItems)
+                .HasForeignKey(item => item.ProductId)
+                .OnDelete(DeleteBehavior.Restrict);
         });
     }
 }

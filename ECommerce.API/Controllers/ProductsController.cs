@@ -15,6 +15,15 @@ public sealed class ProductsController(IProductService service) : ControllerBase
     public async Task<ActionResult<IReadOnlyList<ProductResponse>>> GetAll(CancellationToken cancellationToken) =>
         Ok(await service.GetAllAsync(cancellationToken));
 
+    [HttpGet("search")]
+    [ProducesResponseType<ProductSearchResponse>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<ProductSearchResponse>> Search(
+        [FromQuery] ProductSearchRequest request, CancellationToken cancellationToken)
+    {
+        request = request with { IncludeInactive = User.IsInRole(UserRoles.Admin) };
+        return Ok(await service.SearchAsync(request, cancellationToken));
+    }
+
     [HttpGet("{id:int}")]
     [ProducesResponseType<ProductResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]

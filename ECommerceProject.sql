@@ -44,6 +44,9 @@ CREATE TABLE dbo.Products
         REFERENCES dbo.Categories(CategoryId) ON DELETE NO ACTION
 );
 
+CREATE INDEX IX_Products_ProductName ON dbo.Products(ProductName);
+CREATE INDEX IX_Products_CategoryId_Price ON dbo.Products(CategoryId, Price);
+
 -- INSERT
 INSERT INTO dbo.Categories (CategoryName, Description, IsActive)
 VALUES (N'Accessories', N'Computer and mobile accessories', 1);
@@ -69,3 +72,63 @@ SELECT c.CategoryId, c.CategoryName, p.ProductId, p.ProductName
 FROM dbo.Categories AS c
 LEFT JOIN dbo.Products AS p ON p.CategoryId = c.CategoryId
 ORDER BY c.CategoryName, p.ProductName;
+
+CREATE TABLE dbo.Carts
+(
+    CartId int IDENTITY(1,1) NOT NULL CONSTRAINT PK_Carts PRIMARY KEY,
+    UserId int NOT NULL,
+    CONSTRAINT UQ_Carts_UserId UNIQUE (UserId),
+    CONSTRAINT FK_Carts_Users FOREIGN KEY (UserId)
+        REFERENCES dbo.Users(UserId) ON DELETE CASCADE
+);
+
+CREATE TABLE dbo.CartItems
+(
+    CartId int NOT NULL,
+    ProductId int NOT NULL,
+    Quantity int NOT NULL,
+    CONSTRAINT PK_CartItems PRIMARY KEY (CartId, ProductId),
+    CONSTRAINT CK_CartItems_Quantity CHECK (Quantity > 0),
+    CONSTRAINT FK_CartItems_Carts FOREIGN KEY (CartId)
+        REFERENCES dbo.Carts(CartId) ON DELETE CASCADE,
+    CONSTRAINT FK_CartItems_Products FOREIGN KEY (ProductId)
+        REFERENCES dbo.Products(ProductId) ON DELETE NO ACTION
+);
+
+DECLARE @Keyword nvarchar(100) = N'mouse';
+DECLARE @CategoryId int = NULL;
+DECLARE @MinPrice decimal(18,2) = NULL;
+DECLARE @MaxPrice decimal(18,2) = NULL;
+DECLARE @SortBy nvarchar(10) = N'name';
+DECLARE @Descending bit = 0;
+DECLARE @Page int = 1;
+DECLARE @PageSize int = 12;
+
+SELECT p.ProductId, p.ProductName, p.Price, p.StockQuantity, c.CategoryName,
+       COUNT_BIG(*) OVER() AS TotalCount
+FROM dbo.Products AS p
+INNER JOIN dbo.Categories AS c ON c.CategoryId = p.CategoryId
+WHERE p.IsActive = 1 AND c.IsActive = 1
+  AND (@Keyword IS NULL OR p.ProductName LIKE N'%' + @Keyword + N'%'
+       OR p.Description LIKE N'%' + @Keyword + N'%')
+  AND (@CategoryId IS NULL OR p.CategoryId = @CategoryId)
+  AND (@MinPrice IS NULL OR p.Price >= @MinPrice)
+  AND (@MaxPrice IS NULL OR p.Price <= @MaxPrice)
+ORDER BY
+  CASE WHEN @SortBy = N'name' AND @Descending = 0 THEN p.ProductName END ASC,
+  CASE WHEN @SortBy = N'name' AND @Descending = 1 THEN p.ProductName END DESC,
+  CASE WHEN @SortBy = N'price' AND @Descending = 0 THEN p.Price END ASC,
+  CASE WHEN @SortBy = N'price' AND @Descending = 1 THEN p.Price END DESC,
+  p.ProductId
+OFFSET (@Page - 1) * @PageSize ROWS FETCH NEXT @PageSize ROWS ONLY;
+
+DECLARE @UserId int = 1;
+SELECT u.Name, p.ProductName, ci.Quantity, p.Price AS UnitPrice,
+       p.Price * ci.Quantity AS Subtotal,
+       SUM(p.Price * ci.Quantity) OVER (PARTITION BY c.CartId) AS CartTotal
+FROM dbo.Carts AS c
+INNER JOIN dbo.Users AS u ON u.UserId = c.UserId
+INNER JOIN dbo.CartItems AS ci ON ci.CartId = c.CartId
+INNER JOIN dbo.Products AS p ON p.ProductId = ci.ProductId
+WHERE c.UserId = @UserId
+ORDER BY p.ProductName;
