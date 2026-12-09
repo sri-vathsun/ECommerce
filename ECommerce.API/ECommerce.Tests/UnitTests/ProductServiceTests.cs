@@ -9,6 +9,43 @@ namespace ECommerce.Tests.UnitTests;
 public class ProductServiceTests
 {
     [Fact]
+    public async Task SearchAsync_MapsProductsAndCalculatesPageMetadata()
+    {
+        var products = new Mock<IProductRepository>();
+        products.Setup(repository => repository.SearchAsync(
+                It.IsAny<ProductSearchRequest>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(((IReadOnlyList<Product>)[new Product
+            {
+                ProductId = 1,
+                ProductName = "Laptop",
+                Description = "Portable computer",
+                Price = 500,
+                CategoryId = 2,
+                Category = new Category { CategoryId = 2, CategoryName = "Computers", Description = "PCs" }
+            }], 21));
+        var service = new ProductService(products.Object, new Mock<ICategoryRepository>().Object);
+
+        var result = await service.SearchAsync(
+            new ProductSearchRequest { Page = 2, PageSize = 10 }, CancellationToken.None);
+
+        Assert.Equal("Computers", Assert.Single(result.Items).CategoryName);
+        Assert.Equal(21, result.TotalCount);
+        Assert.Equal(3, result.TotalPages);
+    }
+
+    [Fact]
+    public async Task SearchAsync_RejectsInvertedPriceRangeBeforeQuerying()
+    {
+        var products = new Mock<IProductRepository>();
+        var service = new ProductService(products.Object, new Mock<ICategoryRepository>().Object);
+
+        await Assert.ThrowsAsync<ArgumentException>(() => service.SearchAsync(
+            new ProductSearchRequest { MinPrice = 20, MaxPrice = 10 }, CancellationToken.None));
+        products.Verify(repository => repository.SearchAsync(
+            It.IsAny<ProductSearchRequest>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
     public async Task GetAllAsync_MapsProductAndCategory()
     {
         var products = new Mock<IProductRepository>();

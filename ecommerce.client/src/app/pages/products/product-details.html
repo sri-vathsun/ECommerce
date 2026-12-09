@@ -16,5 +16,28 @@
     @if (auth.isAdmin()) {
       <a class="button" [routerLink]="['/products', product.productId, 'edit']">Edit product</a>
     }
+    @if (product.stockQuantity > 0) {
+      @if (auth.isCustomer()) {
+        <form class="cart-action" (ngSubmit)="addToCart()">
+          <label>
+            Quantity
+            <input
+              type="number"
+              name="quantity"
+              min="1"
+              [max]="product.stockQuantity"
+              [(ngModel)]="quantity">
+          </label>
+          <button type="submit">Add to cart</button>
+        </form>
+      } @else {
+        <p>Sign in as a customer to add this product to your cart.</p>
+      }
+    } @else {
+      <p>Out of stock.</p>
+    }
+    @if (cartMessage) {
+      <p role="status">{{ cartMessage }}</p>
+    }
   }
 </main>

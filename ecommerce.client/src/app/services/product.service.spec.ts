@@ -25,6 +25,30 @@ describe('ProductService', () => {
     request.flush([]);
   });
 
+  it('sends search, filters, sorting and pagination to the API', () => {
+    service.search({
+      keyword: 'mouse',
+      categoryId: 2,
+      minPrice: 10,
+      maxPrice: 30,
+      sortBy: 'price',
+      descending: true,
+      page: 2,
+      pageSize: 5,
+    }).subscribe();
+
+    const request = http.expectOne((request) => request.url === 'http://localhost:5003/api/products/search');
+    expect(request.request.params.get('keyword')).toBe('mouse');
+    expect(request.request.params.get('categoryId')).toBe('2');
+    expect(request.request.params.get('minPrice')).toBe('10');
+    expect(request.request.params.get('maxPrice')).toBe('30');
+    expect(request.request.params.get('sortBy')).toBe('price');
+    expect(request.request.params.get('descending')).toBe('true');
+    expect(request.request.params.get('page')).toBe('2');
+    expect(request.request.params.get('pageSize')).toBe('5');
+    request.flush({ items: [], totalCount: 0, page: 2, pageSize: 5, totalPages: 0 });
+  });
+
   it('gets a product by id', () => {
     service.getById(8).subscribe();
 

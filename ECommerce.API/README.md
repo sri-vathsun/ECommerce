@@ -24,3 +24,18 @@ Core's `PasswordHasher<User>`. They are not inserted with plaintext SQL.
 The Users table can be created with EF Core migrations or with the `Users`
 DDL at the start of `ECommerceProject.sql`. Public registration always assigns
 the `Customer` role. Do not expose a public role-selection field.
+
+## Product discovery and shopping carts
+
+Apply the `Day4ProductDiscoveryAndCart` migration after the existing
+authentication migrations with `dotnet ef database update`. The migration adds
+the one-cart-per-user relationship, cart item constraints, and product search
+indexes without replacing the existing Users table or authentication flow.
+
+Use `GET /api/products/search` with `keyword`, `categoryId`, `minPrice`,
+`maxPrice`, `sortBy` (`name` or `price`), `descending`, `page`, and `pageSize`
+to search the catalogue. The existing `GET /api/products` list response remains
+available. Cart routes require a Customer bearer token: `GET /api/cart`,
+`POST /api/cart/items`, `PUT /api/cart/items/{productId}`, and
+`DELETE /api/cart/items/{productId}`. Stock and positive quantities are
+validated by the API; totals are calculated from current product prices.

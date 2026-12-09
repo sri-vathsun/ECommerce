@@ -35,6 +35,9 @@ DELETE {{baseUrl}}/api/categories/99999
 ### List products
 GET {{baseUrl}}/api/products
 
+### Search, filter, sort and paginate products
+GET {{baseUrl}}/api/products/search?keyword=mouse&categoryId=2&minPrice=10&maxPrice=50&sortBy=price&descending=true&page=1&pageSize=12
+
 ### Create a product (replace categoryId with a real category id)
 POST {{baseUrl}}/api/products
 Content-Type: application/json
@@ -127,3 +130,30 @@ Content-Type: application/json
   "categoryId": 1,
   "isActive": true
 }
+
+### View the authenticated customer's cart
+GET {{baseUrl}}/api/cart
+Authorization: Bearer {{accessToken}}
+
+### Add an available product to the customer's cart
+POST {{baseUrl}}/api/cart/items
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "productId": 1,
+  "quantity": 2
+}
+
+### Update a cart item's quantity
+PUT {{baseUrl}}/api/cart/items/1
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "quantity": 3
+}
+
+### Remove a cart item
+DELETE {{baseUrl}}/api/cart/items/1
+Authorization: Bearer {{accessToken}}
