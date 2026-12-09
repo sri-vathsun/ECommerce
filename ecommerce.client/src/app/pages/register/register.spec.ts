@@ -1,4 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { of } from 'rxjs';
+import { AuthService } from '../../services/auth.service';
 import { Register } from './register';
 
 describe('Register', () => {
@@ -8,6 +11,10 @@ describe('Register', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [Register],
+      providers: [
+        provideRouter([]),
+        { provide: AuthService, useValue: { register: () => of({ accessToken: 'token' }) } },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(Register);

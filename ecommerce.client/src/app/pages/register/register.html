@@ -1,1 +1,34 @@
-<p>register works!</p>
+<main class="auth-page">
+  <h1>Create an account</h1>
+  <form (ngSubmit)="submit()">
+    <label>
+      Email
+      <input type="email" name="email" [(ngModel)]="email" required autocomplete="email">
+    </label>
+    <label>
+      Password
+      <input
+        type="password"
+        name="password"
+        [(ngModel)]="password"
+        required
+        minlength="12"
+        autocomplete="new-password">
+      <small>Use at least 12 characters with uppercase, lowercase, a number and a symbol.</small>
+    </label>
+    <label>
+      Confirm password
+      <input
+        type="password"
+        name="confirmPassword"
+        [(ngModel)]="confirmPassword"
+        required
+        autocomplete="new-password">
+    </label>
+    @if (errorMessage) {
+      <p class="error" role="alert">{{ errorMessage }}</p>
+    }
+    <button type="submit">Create account</button>
+  </form>
+  <p>Already registered? <a routerLink="/login">Sign in</a></p>
+</main>

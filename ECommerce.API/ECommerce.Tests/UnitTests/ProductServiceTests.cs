@@ -9,12 +9,13 @@ namespace ECommerce.Tests.UnitTests;
 public class ProductServiceTests
 {
     [Fact]
-    public async Task GetAllAsync_MapsProductAndCategory()
+    public async Task SearchAsync_MapsProductsAndCalculatesPageMetadata()
     {
         var products = new Mock<IProductRepository>();
         var categories = new Mock<ICategoryRepository>();
-        products.Setup(repository => repository.GetAllAsync(It.IsAny<CancellationToken>()))
-            .ReturnsAsync([new Product
+        products.Setup(repository => repository.SearchAsync(
+                It.IsAny<ProductSearchRequest>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(((IReadOnlyList<Product>)[new Product
             {
                 ProductId = 1,
                 ProductName = "Laptop",
@@ -22,14 +23,29 @@ public class ProductServiceTests
                 Price = 500,
                 CategoryId = 2,
                 Category = new Category { CategoryId = 2, CategoryName = "Computers", Description = "PCs" }
-            }]);
+            }], 21));
         var service = new ProductService(products.Object, categories.Object);
 
-        var result = await service.GetAllAsync(CancellationToken.None);
+        var result = await service.SearchAsync(
+            new ProductSearchRequest { Page = 2, PageSize = 10 }, CancellationToken.None);
 
-        var product = Assert.Single(result);
+        var product = Assert.Single(result.Items);
         Assert.Equal("Computers", product.CategoryName);
         Assert.Equal(500, product.Price);
+        Assert.Equal(21, result.TotalCount);
+        Assert.Equal(3, result.TotalPages);
+    }
+
+    [Fact]
+    public async Task SearchAsync_RejectsInvertedPriceRangeBeforeQuerying()
+    {
+        var products = new Mock<IProductRepository>();
+        var service = new ProductService(products.Object, new Mock<ICategoryRepository>().Object);
+
+        await Assert.ThrowsAsync<ArgumentException>(() => service.SearchAsync(
+            new ProductSearchRequest { MinPrice = 20, MaxPrice = 10 }, CancellationToken.None));
+        products.Verify(repository => repository.SearchAsync(
+            It.IsAny<ProductSearchRequest>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]

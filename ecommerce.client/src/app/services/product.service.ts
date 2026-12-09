@@ -1,7 +1,7 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
-import { Product, ProductRequest } from '../models/product';
+import { map, Observable } from 'rxjs';
+import { Product, ProductPage, ProductRequest, ProductSearchParams } from '../models/product';
 
 @Injectable({ providedIn: 'root' })
 export class ProductService {
@@ -9,7 +9,18 @@ export class ProductService {
   private readonly endpoint = 'http://localhost:5003/api/products';
 
   getAll(): Observable<Product[]> {
-    return this.http.get<Product[]>(this.endpoint);
+    return this.search({}).pipe(map((page) => page.items));
+  }
+
+  search(params: ProductSearchParams): Observable<ProductPage> {
+    let query = new HttpParams();
+    for (const [key, value] of Object.entries(params)) {
+      if (value !== undefined && value !== null && value !== '') {
+        query = query.set(key, String(value));
+      }
+    }
+
+    return this.http.get<ProductPage>(this.endpoint, { params: query });
   }
 
   getById(id: number): Observable<Product> {

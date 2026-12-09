@@ -1,1 +1,50 @@
-<p>cart works!</p>
+<main class="cart-page">
+  <h1>Shopping Cart</h1>
+
+  @if (authenticated$ | async) {
+    @if (errorMessage) {
+      <p class="error" role="alert">{{ errorMessage }}</p>
+    }
+    @if (summary$ | async; as summary) {
+      @if (summary.items.length === 0) {
+        <p>Your cart is empty. <a routerLink="/products">Browse products</a></p>
+      } @else {
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Product</th><th>Unit price</th><th>Quantity</th><th>Subtotal</th><th></th></tr>
+            </thead>
+            <tbody>
+              @for (item of summary.items; track item.productId) {
+                <tr>
+                  <td>{{ item.productName }}</td>
+                  <td>{{ item.unitPrice | currency }}</td>
+                  <td>
+                    <input
+                      #quantity
+                      type="number"
+                      min="1"
+                      [max]="item.availableStock"
+                      [value]="item.quantity"
+                      [attr.aria-label]="'Quantity for ' + item.productName">
+                    <button type="button" (click)="updateQuantity(item.productId, quantity.valueAsNumber)">
+                      Update
+                    </button>
+                    <small>Available: {{ item.availableStock }}</small>
+                  </td>
+                  <td>{{ item.subtotal | currency }}</td>
+                  <td>
+                    <button type="button" class="danger" (click)="removeItem(item.productId)">Remove</button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="total">Cart total: <strong>{{ summary.total | currency }}</strong></p>
+      }
+    }
+  } @else {
+    <p>Please <a routerLink="/login">sign in</a> to view your cart.</p>
+  }
+</main>

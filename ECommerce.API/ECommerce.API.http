@@ -79,3 +79,53 @@ Content-Type: application/json
   "categoryId": 2,
   "isActive": true
 }
+
+### Search, filter, sort and paginate products
+GET {{baseUrl}}/api/products?keyword=mouse&categoryId=2&minPrice=10&maxPrice=50&sortBy=price&descending=true&page=1&pageSize=12
+
+### Register a customer (password requires 12+ characters, mixed case, a number and a symbol)
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "shopper@example.com",
+  "password": "StrongPassword1!"
+}
+
+### Sign in and copy accessToken into the @token variable
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "shopper@example.com",
+  "password": "StrongPassword1!"
+}
+
+@token = replace-with-access-token
+
+### View the authenticated customer's cart
+GET {{baseUrl}}/api/cart
+Authorization: Bearer {{token}}
+
+### Add a product (replace productId with a product in stock)
+POST {{baseUrl}}/api/cart/items
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "productId": 1,
+  "quantity": 2
+}
+
+### Update a cart item's quantity
+PUT {{baseUrl}}/api/cart/items/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "quantity": 3
+}
+
+### Remove a cart item
+DELETE {{baseUrl}}/api/cart/items/1
+Authorization: Bearer {{token}}

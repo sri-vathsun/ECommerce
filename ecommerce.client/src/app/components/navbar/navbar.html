@@ -8,8 +8,11 @@
 
   <a routerLink="/cart">Cart</a>
 
-  <a routerLink="/login">Login</a>
-
-  <a routerLink="/register">Register</a>
+  @if (authenticated$ | async) {
+    <button type="button" (click)="logout()">Sign out</button>
+  } @else {
+    <a routerLink="/login">Login</a>
+    <a routerLink="/register">Register</a>
+  }
 
 </nav>

@@ -2,41 +2,86 @@
   <header class="page-header">
     <div>
       <h1>Product Catalogue</h1>
-      <p>Manage products and their category assignments.</p>
+      <p>Search products, filter by category and price, then sort the results.</p>
     </div>
     <a class="button" routerLink="/products/new">Add product</a>
   </header>
 
+  <form class="filters" [formGroup]="filtersForm">
+    <label>
+      Search
+      <input type="search" formControlName="keyword" placeholder="Product name or description">
+    </label>
+    <label>
+      Category
+      <select formControlName="categoryId">
+        <option [ngValue]="null">All categories</option>
+        @for (category of categories$ | async; track category.categoryId) {
+          <option [ngValue]="category.categoryId">{{ category.categoryName }}</option>
+        }
+      </select>
+    </label>
+    <label>
+      Minimum price
+      <input type="number" min="0" step="0.01" formControlName="minPrice">
+    </label>
+    <label>
+      Maximum price
+      <input type="number" min="0" step="0.01" formControlName="maxPrice">
+    </label>
+    <label>
+      Sort by
+      <select formControlName="sortBy">
+        <option value="name">Product name</option>
+        <option value="price">Price</option>
+      </select>
+    </label>
+    <label class="direction">
+      <input type="checkbox" formControlName="descending">
+      Descending
+    </label>
+  </form>
+
+  @if (categoryError) {
+    <p class="error" role="alert">{{ categoryError }}</p>
+  }
   @if (errorMessage) {
     <p class="error" role="alert">{{ errorMessage }}</p>
   }
   @if (loading) {
     <p>Loading products…</p>
-  } @else if (products.length === 0) {
-    <p>No products found.</p>
-  } @else {
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th>Actions</th></tr>
-        </thead>
-        <tbody>
-          @for (product of products; track product.productId) {
-            <tr>
-              <td>{{ product.productName }}</td>
-              <td>{{ product.categoryName }}</td>
-              <td>{{ product.price | currency }}</td>
-              <td>{{ product.stockQuantity }}</td>
-              <td>{{ product.isActive ? 'Active' : 'Inactive' }}</td>
-              <td class="actions">
-                <a [routerLink]="['/products', product.productId]">Details</a>
-                <a [routerLink]="['/products', product.productId, 'edit']">Edit</a>
-                <button type="button" class="danger" (click)="deleteProduct(product.productId)">Delete</button>
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    </div>
+  }
+  @if (page$ | async; as page) {
+    @if (page.items.length === 0 && !loading) {
+      <p>No products found.</p>
+    } @else if (page.items.length > 0) {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Actions</th></tr>
+          </thead>
+          <tbody>
+            @for (product of page.items; track product.productId) {
+              <tr>
+                <td>{{ product.productName }}</td>
+                <td>{{ product.categoryName }}</td>
+                <td>{{ product.price | currency }}</td>
+                <td>{{ product.stockQuantity }}</td>
+                <td class="actions">
+                  <a [routerLink]="['/products', product.productId]">Details</a>
+                  <a [routerLink]="['/products', product.productId, 'edit']">Edit</a>
+                  <button type="button" class="danger" (click)="deleteProduct(product.productId)">Delete</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <nav class="pagination" aria-label="Product pages">
+        <button type="button" (click)="setPage(page.page - 1)" [disabled]="page.page <= 1">Previous</button>
+        <span>Page {{ page.page }} of {{ page.totalPages }}</span>
+        <button type="button" (click)="setPage(page.page + 1)" [disabled]="page.page >= page.totalPages">Next</button>
+      </nav>
+    }
   }
 </main>

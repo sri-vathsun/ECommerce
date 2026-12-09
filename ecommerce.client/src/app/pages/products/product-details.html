@@ -14,5 +14,28 @@
       <dt>Status</dt><dd>{{ product.isActive ? 'Active' : 'Inactive' }}</dd>
     </dl>
     <a class="button" [routerLink]="['/products', product.productId, 'edit']">Edit product</a>
+    @if (product.stockQuantity > 0) {
+      @if (authenticated$ | async) {
+        <form class="cart-action" (ngSubmit)="addToCart()">
+          <label>
+            Quantity
+            <input
+              type="number"
+              name="quantity"
+              min="1"
+              [max]="product.stockQuantity"
+              [(ngModel)]="quantity">
+          </label>
+          <button type="submit">Add to cart</button>
+        </form>
+      } @else {
+        <p><a routerLink="/login">Sign in</a> to add this product to your cart.</p>
+      }
+    } @else {
+      <p>Out of stock.</p>
+    }
+    @if (cartMessage) {
+      <p role="status">{{ cartMessage }}</p>
+    }
   }
 </main>

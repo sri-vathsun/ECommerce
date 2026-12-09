@@ -51,3 +51,126 @@ SELECT c.CategoryId, c.CategoryName, p.ProductId, p.ProductName
 FROM dbo.Categories AS c
 LEFT JOIN dbo.Products AS p ON p.CategoryId = c.CategoryId
 ORDER BY c.CategoryName, p.ProductName;
+
+-- Customer identity tables used by the ASP.NET Core Identity API.
+CREATE TABLE dbo.Users
+(
+    Id int IDENTITY(1,1) NOT NULL CONSTRAINT PK_Users PRIMARY KEY,
+    UserName nvarchar(256) NULL,
+    NormalizedUserName nvarchar(256) NULL,
+    Email nvarchar(256) NULL,
+    NormalizedEmail nvarchar(256) NULL,
+    EmailConfirmed bit NOT NULL,
+    PasswordHash nvarchar(max) NULL,
+    SecurityStamp nvarchar(max) NULL,
+    ConcurrencyStamp nvarchar(max) NULL,
+    PhoneNumber nvarchar(max) NULL,
+    PhoneNumberConfirmed bit NOT NULL,
+    TwoFactorEnabled bit NOT NULL,
+    LockoutEnd datetimeoffset NULL,
+    LockoutEnabled bit NOT NULL,
+    AccessFailedCount int NOT NULL
+);
+
+CREATE UNIQUE INDEX IX_Users_NormalizedUserName
+    ON dbo.Users(NormalizedUserName)
+    WHERE NormalizedUserName IS NOT NULL;
+CREATE INDEX IX_Users_NormalizedEmail ON dbo.Users(NormalizedEmail);
+
+CREATE TABLE dbo.AspNetUserClaims
+(
+    Id int IDENTITY(1,1) NOT NULL CONSTRAINT PK_AspNetUserClaims PRIMARY KEY,
+    UserId int NOT NULL,
+    ClaimType nvarchar(max) NULL,
+    ClaimValue nvarchar(max) NULL,
+    CONSTRAINT FK_AspNetUserClaims_Users FOREIGN KEY (UserId)
+        REFERENCES dbo.Users(Id) ON DELETE CASCADE
+);
+
+CREATE TABLE dbo.AspNetUserLogins
+(
+    LoginProvider nvarchar(450) NOT NULL,
+    ProviderKey nvarchar(450) NOT NULL,
+    ProviderDisplayName nvarchar(max) NULL,
+    UserId int NOT NULL,
+    CONSTRAINT PK_AspNetUserLogins PRIMARY KEY (LoginProvider, ProviderKey),
+    CONSTRAINT FK_AspNetUserLogins_Users FOREIGN KEY (UserId)
+        REFERENCES dbo.Users(Id) ON DELETE CASCADE
+);
+
+CREATE TABLE dbo.AspNetUserTokens
+(
+    UserId int NOT NULL,
+    LoginProvider nvarchar(450) NOT NULL,
+    Name nvarchar(450) NOT NULL,
+    Value nvarchar(max) NULL,
+    CONSTRAINT PK_AspNetUserTokens PRIMARY KEY (UserId, LoginProvider, Name),
+    CONSTRAINT FK_AspNetUserTokens_Users FOREIGN KEY (UserId)
+        REFERENCES dbo.Users(Id) ON DELETE CASCADE
+);
+
+CREATE TABLE dbo.Carts
+(
+    CartId int IDENTITY(1,1) NOT NULL CONSTRAINT PK_Carts PRIMARY KEY,
+    UserId int NOT NULL,
+    CONSTRAINT UQ_Carts_UserId UNIQUE (UserId),
+    CONSTRAINT FK_Carts_Users FOREIGN KEY (UserId)
+        REFERENCES dbo.Users(Id) ON DELETE CASCADE
+);
+
+CREATE TABLE dbo.CartItems
+(
+    CartId int NOT NULL,
+    ProductId int NOT NULL,
+    Quantity int NOT NULL,
+    CONSTRAINT PK_CartItems PRIMARY KEY (CartId, ProductId),
+    CONSTRAINT CK_CartItems_Quantity CHECK (Quantity > 0),
+    CONSTRAINT FK_CartItems_Carts FOREIGN KEY (CartId)
+        REFERENCES dbo.Carts(CartId) ON DELETE CASCADE,
+    CONSTRAINT FK_CartItems_Products FOREIGN KEY (ProductId)
+        REFERENCES dbo.Products(ProductId) ON DELETE NO ACTION
+);
+
+-- Catalogue search and category/price filtering indexes.
+CREATE INDEX IX_Products_ProductName ON dbo.Products(ProductName);
+CREATE INDEX IX_Products_CategoryId_Price ON dbo.Products(CategoryId, Price);
+
+-- Search, filter, sort and paginate products while joining category details.
+DECLARE @Keyword nvarchar(100) = N'mouse';
+DECLARE @CategoryId int = NULL;
+DECLARE @MinPrice decimal(18,2) = NULL;
+DECLARE @MaxPrice decimal(18,2) = NULL;
+DECLARE @SortBy nvarchar(10) = N'name';
+DECLARE @Descending bit = 0;
+DECLARE @Page int = 1;
+DECLARE @PageSize int = 12;
+
+SELECT p.ProductId, p.ProductName, p.Price, p.StockQuantity, c.CategoryName,
+       COUNT_BIG(*) OVER() AS TotalCount
+FROM dbo.Products AS p
+INNER JOIN dbo.Categories AS c ON c.CategoryId = p.CategoryId
+WHERE p.IsActive = 1
+  AND (@Keyword IS NULL OR p.ProductName LIKE N'%' + @Keyword + N'%'
+       OR p.Description LIKE N'%' + @Keyword + N'%')
+  AND (@CategoryId IS NULL OR p.CategoryId = @CategoryId)
+  AND (@MinPrice IS NULL OR p.Price >= @MinPrice)
+  AND (@MaxPrice IS NULL OR p.Price <= @MaxPrice)
+ORDER BY
+  CASE WHEN @SortBy = N'name' AND @Descending = 0 THEN p.ProductName END ASC,
+  CASE WHEN @SortBy = N'name' AND @Descending = 1 THEN p.ProductName END DESC,
+  CASE WHEN @SortBy = N'price' AND @Descending = 0 THEN p.Price END ASC,
+  CASE WHEN @SortBy = N'price' AND @Descending = 1 THEN p.Price END DESC,
+  p.ProductId
+OFFSET (@Page - 1) * @PageSize ROWS FETCH NEXT @PageSize ROWS ONLY;
+
+-- View the signed-in user's cart with item subtotals and the cart total.
+DECLARE @UserId int = 1;
+SELECT u.Email, p.ProductName, ci.Quantity, p.Price AS UnitPrice,
+       p.Price * ci.Quantity AS Subtotal,
+       SUM(p.Price * ci.Quantity) OVER (PARTITION BY c.CartId) AS CartTotal
+FROM dbo.Carts AS c
+INNER JOIN dbo.Users AS u ON u.Id = c.UserId
+INNER JOIN dbo.CartItems AS ci ON ci.CartId = c.CartId
+INNER JOIN dbo.Products AS p ON p.ProductId = ci.ProductId
+WHERE c.UserId = @UserId
+ORDER BY p.ProductName;

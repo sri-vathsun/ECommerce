@@ -9,9 +9,10 @@ namespace ECommerce.API.Controllers;
 public sealed class ProductsController(IProductService service) : ControllerBase
 {
     [HttpGet]
-    [ProducesResponseType<IReadOnlyList<ProductResponse>>(StatusCodes.Status200OK)]
-    public async Task<ActionResult<IReadOnlyList<ProductResponse>>> GetAll(CancellationToken cancellationToken) =>
-        Ok(await service.GetAllAsync(cancellationToken));
+    [ProducesResponseType<ProductSearchResponse>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<ProductSearchResponse>> Search(
+        [FromQuery] ProductSearchRequest request, CancellationToken cancellationToken) =>
+        Ok(await service.SearchAsync(request, cancellationToken));
 
     [HttpGet("{id:int}")]
     [ProducesResponseType<ProductResponse>(StatusCodes.Status200OK)]
