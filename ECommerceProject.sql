@@ -77,6 +77,40 @@ CREATE UNIQUE INDEX IX_Users_NormalizedUserName
     WHERE NormalizedUserName IS NOT NULL;
 CREATE INDEX IX_Users_NormalizedEmail ON dbo.Users(NormalizedEmail);
 
+-- Identity roles support administrator-only order fulfillment updates.
+CREATE TABLE dbo.AspNetRoles
+(
+    Id int IDENTITY(1,1) NOT NULL CONSTRAINT PK_AspNetRoles PRIMARY KEY,
+    Name nvarchar(256) NULL,
+    NormalizedName nvarchar(256) NULL,
+    ConcurrencyStamp nvarchar(max) NULL
+);
+CREATE UNIQUE INDEX RoleNameIndex ON dbo.AspNetRoles(NormalizedName)
+    WHERE NormalizedName IS NOT NULL;
+
+CREATE TABLE dbo.AspNetRoleClaims
+(
+    Id int IDENTITY(1,1) NOT NULL CONSTRAINT PK_AspNetRoleClaims PRIMARY KEY,
+    RoleId int NOT NULL,
+    ClaimType nvarchar(max) NULL,
+    ClaimValue nvarchar(max) NULL,
+    CONSTRAINT FK_AspNetRoleClaims_AspNetRoles FOREIGN KEY (RoleId)
+        REFERENCES dbo.AspNetRoles(Id) ON DELETE CASCADE
+);
+
+CREATE TABLE dbo.AspNetUserRoles
+(
+    UserId int NOT NULL,
+    RoleId int NOT NULL,
+    CONSTRAINT PK_AspNetUserRoles PRIMARY KEY (UserId, RoleId),
+    CONSTRAINT FK_AspNetUserRoles_Users FOREIGN KEY (UserId)
+        REFERENCES dbo.Users(Id) ON DELETE CASCADE,
+    CONSTRAINT FK_AspNetUserRoles_AspNetRoles FOREIGN KEY (RoleId)
+        REFERENCES dbo.AspNetRoles(Id) ON DELETE CASCADE
+);
+CREATE INDEX IX_AspNetRoleClaims_RoleId ON dbo.AspNetRoleClaims(RoleId);
+CREATE INDEX IX_AspNetUserRoles_RoleId ON dbo.AspNetUserRoles(RoleId);
+
 CREATE TABLE dbo.AspNetUserClaims
 (
     Id int IDENTITY(1,1) NOT NULL CONSTRAINT PK_AspNetUserClaims PRIMARY KEY,

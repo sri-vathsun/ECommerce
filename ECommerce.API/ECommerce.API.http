@@ -129,3 +129,36 @@ Content-Type: application/json
 ### Remove a cart item
 DELETE {{baseUrl}}/api/cart/items/1
 Authorization: Bearer {{token}}
+
+### Convert the authenticated customer's cart into an order
+POST {{baseUrl}}/api/orders/checkout
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "deliveryAddress": "12 Example Street, Example City",
+  "paymentMethod": "SimulatedCard"
+}
+
+### View the authenticated customer's order history
+GET {{baseUrl}}/api/orders
+Authorization: Bearer {{token}}
+
+### View one of the authenticated customer's orders (404 for another user's order)
+GET {{baseUrl}}/api/orders/1
+Authorization: Bearer {{token}}
+
+### Cancel an order before it ships
+POST {{baseUrl}}/api/orders/1/cancel
+Authorization: Bearer {{token}}
+
+### Advance an order to Shipped (requires an Admin role token)
+PATCH {{baseUrl}}/api/orders/1/status
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "orderStatus": "Shipped"
+}
+
+@adminToken = replace-with-admin-access-token

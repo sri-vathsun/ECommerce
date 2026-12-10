@@ -32,7 +32,7 @@ public sealed class AuthService(
             throw new ArgumentException(message, nameof(request));
         }
 
-        return CreateToken(user);
+        return await CreateTokenAsync(user);
     }
 
     public async Task<AuthResponse?> LoginAsync(
@@ -43,10 +43,10 @@ public sealed class AuthService(
         if (user is null || !await users.CheckPasswordAsync(user, request.Password))
             return null;
 
-        return CreateToken(user);
+        return await CreateTokenAsync(user);
     }
 
-    private AuthResponse CreateToken(ApplicationUser user)
+    private async Task<AuthResponse> CreateTokenAsync(ApplicationUser user)
     {
         var key = configuration["Jwt:SigningKey"]
             ?? throw new InvalidOperationException("JWT signing key is not configured.");
@@ -56,13 +56,15 @@ public sealed class AuthService(
         var credentials = new SigningCredentials(
             new SymmetricSecurityKey(Encoding.UTF8.GetBytes(key)),
             SecurityAlgorithms.HmacSha256);
-        var claims = new[]
+        var claims = new List<Claim>
         {
             new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
             new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
             new Claim(JwtRegisteredClaimNames.Email, user.Email!),
             new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
         };
+        var roles = await users.GetRolesAsync(user);
+        claims.AddRange(roles.Select(role => new Claim(ClaimTypes.Role, role)));
         var token = new JwtSecurityToken(
             issuer, audience, claims, DateTime.UtcNow, expiresAt.UtcDateTime, credentials);
         return new AuthResponse(new JwtSecurityTokenHandler().WriteToken(token), expiresAt);
