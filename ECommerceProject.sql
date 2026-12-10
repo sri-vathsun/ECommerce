@@ -174,3 +174,71 @@ INNER JOIN dbo.CartItems AS ci ON ci.CartId = c.CartId
 INNER JOIN dbo.Products AS p ON p.ProductId = ci.ProductId
 WHERE c.UserId = @UserId
 ORDER BY p.ProductName;
+
+-- Customer orders, immutable order-time prices, and one simulated payment per order.
+CREATE TABLE dbo.Orders
+(
+    OrderId int IDENTITY(1,1) NOT NULL CONSTRAINT PK_Orders PRIMARY KEY,
+    UserId int NOT NULL,
+    OrderDate datetimeoffset NOT NULL,
+    TotalAmount decimal(18,2) NOT NULL,
+    OrderStatus nvarchar(32) NOT NULL,
+    DeliveryAddress nvarchar(500) NOT NULL,
+    CONSTRAINT CK_Orders_TotalAmount CHECK (TotalAmount >= 0),
+    CONSTRAINT FK_Orders_Users FOREIGN KEY (UserId)
+        REFERENCES dbo.Users(Id) ON DELETE NO ACTION
+);
+
+CREATE TABLE dbo.OrderItems
+(
+    OrderItemId int IDENTITY(1,1) NOT NULL CONSTRAINT PK_OrderItems PRIMARY KEY,
+    OrderId int NOT NULL,
+    ProductId int NOT NULL,
+    Quantity int NOT NULL,
+    UnitPrice decimal(18,2) NOT NULL,
+    CONSTRAINT CK_OrderItems_Quantity CHECK (Quantity > 0),
+    CONSTRAINT CK_OrderItems_UnitPrice CHECK (UnitPrice >= 0),
+    CONSTRAINT FK_OrderItems_Orders FOREIGN KEY (OrderId)
+        REFERENCES dbo.Orders(OrderId) ON DELETE CASCADE,
+    CONSTRAINT FK_OrderItems_Products FOREIGN KEY (ProductId)
+        REFERENCES dbo.Products(ProductId) ON DELETE NO ACTION
+);
+
+CREATE TABLE dbo.Payments
+(
+    PaymentId int IDENTITY(1,1) NOT NULL CONSTRAINT PK_Payments PRIMARY KEY,
+    OrderId int NOT NULL,
+    PaymentMethod nvarchar(32) NOT NULL,
+    Amount decimal(18,2) NOT NULL,
+    PaymentStatus nvarchar(32) NOT NULL,
+    CONSTRAINT CK_Payments_Amount CHECK (Amount >= 0),
+    CONSTRAINT FK_Payments_Orders FOREIGN KEY (OrderId)
+        REFERENCES dbo.Orders(OrderId) ON DELETE CASCADE
+);
+
+CREATE INDEX IX_Orders_UserId_OrderDate ON dbo.Orders(UserId, OrderDate);
+CREATE UNIQUE INDEX IX_Payments_OrderId ON dbo.Payments(OrderId);
+
+-- Transaction practice uses temporary tables and cannot alter the ecommerce data.
+-- ACID: atomicity (all changes or none), consistency (constraints), isolation (concurrent changes
+-- do not observe partial work), durability (committed work persists).
+CREATE TABLE #DemoInventory (ProductId int PRIMARY KEY, StockQuantity int NOT NULL);
+CREATE TABLE #DemoOrders (OrderId int IDENTITY PRIMARY KEY, ProductId int NOT NULL, Quantity int NOT NULL);
+INSERT INTO #DemoInventory (ProductId, StockQuantity) VALUES (1, 3);
+
+-- COMMIT keeps both the reservation and order record.
+BEGIN TRANSACTION;
+UPDATE #DemoInventory SET StockQuantity = StockQuantity - 1 WHERE ProductId = 1;
+INSERT INTO #DemoOrders (ProductId, Quantity) VALUES (1, 1);
+COMMIT TRANSACTION;
+
+-- ROLLBACK removes all work in this transaction.
+BEGIN TRANSACTION;
+UPDATE #DemoInventory SET StockQuantity = StockQuantity - 1 WHERE ProductId = 1;
+INSERT INTO #DemoOrders (ProductId, Quantity) VALUES (1, 1);
+ROLLBACK TRANSACTION;
+
+SELECT * FROM #DemoInventory;
+SELECT * FROM #DemoOrders;
+DROP TABLE #DemoOrders;
+DROP TABLE #DemoInventory;
