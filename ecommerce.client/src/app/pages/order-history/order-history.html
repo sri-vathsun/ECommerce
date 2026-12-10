@@ -1,0 +1,31 @@
+<main class="order-page">
+  <h1>Order history</h1>
+  @if (!authenticated) {
+    <p>Please <a routerLink="/login">sign in</a> to view your orders.</p>
+  } @else if (loading) {
+    <p>Loading orders…</p>
+  } @else if (errorMessage) {
+    <p class="error" role="alert">{{ errorMessage }}</p>
+  } @else if (orders.length === 0) {
+    <p>You have not placed any orders yet. <a routerLink="/products">Browse products</a></p>
+  } @else {
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Order</th><th>Date</th><th>Status</th><th>Total</th><th></th></tr>
+        </thead>
+        <tbody>
+          @for (order of orders; track order.orderId) {
+            <tr>
+              <td>#{{ order.orderId }}</td>
+              <td>{{ order.orderDate | date:'mediumDate' }}</td>
+              <td>{{ order.orderStatus }}</td>
+              <td>{{ order.totalAmount | currency }}</td>
+              <td><a [routerLink]="['/orders', order.orderId]">Details</a></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</main>

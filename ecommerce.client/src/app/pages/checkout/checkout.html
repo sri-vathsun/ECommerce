@@ -1,0 +1,86 @@
+<main class="checkout-page">
+  <h1>Checkout</h1>
+
+  @if (!authenticated) {
+    <p>Please <a routerLink="/login">sign in</a> to place an order.</p>
+  } @else {
+    @if (errorMessage) {
+      <p class="error" role="alert">{{ errorMessage }}</p>
+    }
+
+    <section class="summary" aria-labelledby="summary-heading">
+      <h2 id="summary-heading">Order summary</h2>
+      @if (summary$ | async; as summary) {
+        @if (summary.items.length === 0) {
+          <p>Your cart is empty. <a routerLink="/products">Browse products</a></p>
+        } @else {
+          <ul>
+            @for (item of summary.items; track item.productId) {
+              <li>
+                <span>{{ item.productName }} × {{ item.quantity }}</span>
+                <span>{{ item.subtotal | currency }}</span>
+              </li>
+            }
+          </ul>
+          <p class="total">Total: <strong>{{ summary.total | currency }}</strong></p>
+        }
+      }
+    </section>
+
+    <form [formGroup]="checkoutForm" (ngSubmit)="submit()" novalidate>
+      <fieldset>
+        <legend>Delivery address</legend>
+        <div formArrayName="addressLines">
+          @for (line of addressLines.controls; track $index; let index = $index) {
+            <div class="address-line">
+              <label [for]="'address-line-' + index">Address line {{ index + 1 }}</label>
+              <input [id]="'address-line-' + index" [formControlName]="index" autocomplete="street-address">
+              @if (line.invalid && (line.touched || submitted)) {
+                <small class="field-error" role="alert">
+                  @if (line.errors?.['required']) { Enter an address line. }
+                  @else if (line.errors?.['whitespace']) { Address cannot contain only spaces. }
+                  @else { Address line is too long. }
+                </small>
+              }
+              @if (addressLines.length > 1) {
+                <button type="button" class="secondary" (click)="removeAddressLine(index)">
+                  Remove line
+                </button>
+              }
+            </div>
+          }
+        </div>
+        <button type="button" class="secondary" (click)="addAddressLine()">Add address line</button>
+
+        <label for="city">City</label>
+        <input id="city" formControlName="city" autocomplete="address-level2">
+        @if (checkoutForm.controls.city.invalid &&
+             (checkoutForm.controls.city.touched || submitted)) {
+          <small class="field-error" role="alert">
+            @if (checkoutForm.controls.city.errors?.['required']) { Enter a city. }
+            @else if (checkoutForm.controls.city.errors?.['whitespace']) { City cannot contain only spaces. }
+            @else { City must be 100 characters or fewer. }
+          </small>
+        }
+
+        <label for="postal-code">Postal code</label>
+        <input id="postal-code" formControlName="postalCode" autocomplete="postal-code">
+        @if (checkoutForm.controls.postalCode.invalid &&
+             (checkoutForm.controls.postalCode.touched || submitted)) {
+          <small class="field-error" role="alert">
+            @if (checkoutForm.controls.postalCode.errors?.['required']) { Enter a postal code. }
+            @else { Enter a valid postal code. }
+          </small>
+        }
+      </fieldset>
+
+      <label for="payment-method">Payment method</label>
+      <select id="payment-method" formControlName="paymentMethod">
+        <option value="SimulatedCard">Simulated card</option>
+        <option value="CashOnDelivery">Cash on delivery</option>
+      </select>
+
+      <button type="submit" [disabled]="submitting">Place order</button>
+    </form>
+  }
+</main>

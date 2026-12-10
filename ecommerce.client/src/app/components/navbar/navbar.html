@@ -9,6 +9,8 @@
   <a routerLink="/cart">Cart</a>
 
   @if (authenticated$ | async) {
+    <a routerLink="/checkout">Checkout</a>
+    <a routerLink="/orders">Orders</a>
     <button type="button" (click)="logout()">Sign out</button>
   } @else {
     <a routerLink="/login">Login</a>

@@ -1,0 +1,59 @@
+.checkout-page {
+  max-width: 760px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+.summary,
+form,
+fieldset {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.summary,
+fieldset {
+  padding: 1rem;
+  border: 1px solid #d5d5d5;
+  border-radius: 0.5rem;
+}
+
+.summary ul {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.summary li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.total {
+  text-align: right;
+}
+
+.address-line {
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+input,
+select,
+button {
+  width: 100%;
+  padding: 0.65rem;
+  font: inherit;
+}
+
+.secondary {
+  width: auto;
+}
+
+.error,
+.field-error {
+  color: #a00000;
+}

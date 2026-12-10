@@ -45,6 +45,7 @@ describe('Cart', () => {
   it('renders cart items and updates quantity and removal through the API', () => {
     expect(fixture.nativeElement.textContent).toContain('Mouse');
     expect(fixture.nativeElement.textContent).toContain('$40.00');
+    expect(fixture.nativeElement.querySelector('a[href="/checkout"]')).not.toBeNull();
 
     const quantity = fixture.nativeElement.querySelector('input[type="number"]') as HTMLInputElement;
     quantity.value = '3';

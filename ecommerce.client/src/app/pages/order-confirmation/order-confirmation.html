@@ -1,0 +1,19 @@
+<main class="order-page">
+  <h1>Order confirmation</h1>
+  @if (errorMessage) {
+    <p class="error" role="alert">{{ errorMessage }}</p>
+  } @else if (order; as currentOrder) {
+    <p>Thank you. Order <strong>#{{ currentOrder.orderId }}</strong> has been placed.</p>
+    <p>Status: <strong>{{ currentOrder.orderStatus }}</strong></p>
+    <p>Payment: {{ currentOrder.payment.paymentStatus }} ({{ currentOrder.payment.paymentMethod }})</p>
+    <ul>
+      @for (item of currentOrder.items; track item.productId) {
+        <li>{{ item.productName }} × {{ item.quantity }} — {{ item.subtotal | currency }}</li>
+      }
+    </ul>
+    <p>Total: <strong>{{ currentOrder.totalAmount | currency }}</strong></p>
+    <p>Placed {{ currentOrder.orderDate | date:'medium' }}</p>
+    <a [routerLink]="['/orders', currentOrder.orderId]">View order details</a>
+    <a routerLink="/orders">View order history</a>
+  }
+</main>

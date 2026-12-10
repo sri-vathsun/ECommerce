@@ -1,0 +1,33 @@
+<main class="order-page">
+  <h1>Order details</h1>
+  @if (!authenticated) {
+    <p>Please <a routerLink="/login">sign in</a> to view this order.</p>
+  } @else if (errorMessage && !order) {
+    <p class="error" role="alert">{{ errorMessage }}</p>
+  } @else if (order; as currentOrder) {
+    <p>Order <strong>#{{ currentOrder.orderId }}</strong></p>
+    <p>Placed {{ currentOrder.orderDate | date:'medium' }}</p>
+    <p>Status: <strong>{{ currentOrder.orderStatus }}</strong></p>
+    <p>Delivery address: {{ currentOrder.deliveryAddress }}</p>
+    <h2>Items</h2>
+    <ul>
+      @for (item of currentOrder.items; track item.productId) {
+        <li>
+          {{ item.productName }} × {{ item.quantity }}
+          ({{ item.unitPrice | currency }} each) — {{ item.subtotal | currency }}
+        </li>
+      }
+    </ul>
+    <p>Total: <strong>{{ currentOrder.totalAmount | currency }}</strong></p>
+    <p>Payment: {{ currentOrder.payment.paymentMethod }} — {{ currentOrder.payment.paymentStatus }}</p>
+    @if (canCancel) {
+      <button type="button" class="danger" [disabled]="cancelling" (click)="cancel()">
+        Cancel order
+      </button>
+    }
+    @if (errorMessage) {
+      <p class="error" role="alert">{{ errorMessage }}</p>
+    }
+  }
+  <a routerLink="/orders">Back to order history</a>
+</main>

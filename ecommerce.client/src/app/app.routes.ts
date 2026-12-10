@@ -46,6 +46,30 @@ export const routes: Routes = [
       import('./pages/cart/cart')
         .then(m => m.Cart)
   },
+  {
+    path: 'checkout',
+    loadComponent: () =>
+      import('./pages/checkout/checkout')
+        .then(m => m.Checkout)
+  },
+  {
+    path: 'orders/confirmation/:id',
+    loadComponent: () =>
+      import('./pages/order-confirmation/order-confirmation')
+        .then(m => m.OrderConfirmation)
+  },
+  {
+    path: 'orders',
+    loadComponent: () =>
+      import('./pages/order-history/order-history')
+        .then(m => m.OrderHistory)
+  },
+  {
+    path: 'orders/:id',
+    loadComponent: () =>
+      import('./pages/order-details/order-details')
+        .then(m => m.OrderDetails)
+  },
 
   {
     path: 'login',
